@@ -1,0 +1,33 @@
+# Local production-like stack: Postgres + API + background research worker.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pickmyai
+      POSTGRES_PASSWORD: pickmyai
+      POSTGRES_DB: pickmyai
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pickmyai"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://pickmyai:pickmyai@db:5432/pickmyai
+      SCHEDULER_ENABLED: "false"
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy } }
+
+  worker:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://pickmyai:pickmyai@db:5432/pickmyai
+    command: ["python", "-m", "app.worker"]
+    depends_on: { db: { condition: service_healthy }, api: { condition: service_started } }
+
+volumes:
+  pgdata:

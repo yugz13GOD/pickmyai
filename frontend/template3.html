@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PickMyAI</title>
+<meta name="claude:search" content="PickMyAI finds the AI subscription that fits you. A frosted grey device panel with an amber glow, where golden fibers morph from a bundle into a wave and then an iris as you scroll. Get started by tapping options or chatting, get a best match with reasons and an animated fiber iris showing the match, then compare plans and the AI agents they include in a popup or on a compare page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--out:#7d7d7f;--out2:#a9a9ab;--card:#d3d3d4;--card2:#c4c4c6;--ink:#161616;--mute:#505053;--line:rgba(0,0,0,.18);--gold:#f0a91c;--gold2:#ffcf5a;--white:#f4f4f2;--ok:#1f6b34;--bad:#8f2a17}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#8d8d8f}
+body{margin:0;background:linear-gradient(180deg,var(--out) 0%,#8d8d8f 55%,var(--out2) 100%) fixed;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Exo 2",Inter,sans-serif;font-weight:500;margin:0;line-height:1.02;letter-spacing:.01em}
+h1,h2{text-transform:uppercase}
+em{font-style:italic;text-transform:none;font-weight:400}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+a{color:var(--ink)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.view{display:none}.view.on{display:block}
+
+/* device frame */
+.stage{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,40px) clamp(8px,3vw,40px) clamp(60px,8vw,110px);position:relative}
+.device{position:relative;z-index:1;border-radius:26px;padding:9px;background:linear-gradient(180deg,#b9b9bb,#a6a6a8);box-shadow:0 30px 60px -30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.screen{border-radius:19px;background:radial-gradient(120% 90% at 60% 35%,#e2e2e3 0%,var(--card) 45%,var(--card2) 100%);min-height:min(80vh,780px);padding:clamp(16px,2.4vw,28px) clamp(16px,2.8vw,34px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.glow{position:absolute;left:12%;right:12%;bottom:clamp(26px,4vw,60px);height:90px;background:radial-gradient(50% 60% at 50% 30%,rgba(255,176,40,.85),rgba(255,150,20,.35) 45%,transparent 75%);filter:blur(18px);z-index:0;transition:opacity .6s}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative;z-index:3}
+.brand{font-family:"Space Mono",monospace;font-weight:700;font-size:16px;color:var(--ink);letter-spacing:.02em;background:none;border:0;padding:0;text-align:left}
+.ver{display:block;font-family:"Space Mono",monospace;font-size:11px;color:var(--mute);margin-top:12px;font-weight:400}
+.top nav{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.top nav button{font-size:14px;background:none;border:0;padding:3px 0;line-height:1.35;color:var(--ink)}
+.top nav button::after{content:" ↗";font-size:12px}
+.top nav button[aria-current=page]{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+.letter{font-family:"Space Mono",monospace;font-size:15px;letter-spacing:.3em;white-space:nowrap}
+.count{font-family:"Space Mono",monospace;font-size:11px;color:var(--mute);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.2px solid var(--ink);border-radius:999px;background:transparent;padding:10px 26px;min-height:44px;font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:background .2s,color .2s}
+.pill:hover{background:rgba(255,255,255,.4)}
+.pill.solid{background:var(--ink);color:var(--white)}.pill.solid:hover{background:#2c2c2c}
+.txt{background:none;border:0;padding:8px 2px;min-height:44px;font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.txt:hover{color:var(--ink)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-family:"Space Mono",monospace;font-size:11px;color:var(--mute);gap:12px;flex-wrap:wrap;position:relative;z-index:3}
+.mut{color:var(--mute);font-size:13.5px}
+canvas{display:block}
+
+/* home: scroll story */
+#home{height:440vh;position:relative}
+#home .stick{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+#home .stage{width:100%;padding-block:clamp(10px,3vh,30px) clamp(40px,7vh,80px)}
+#home .screen{height:min(84vh,800px);min-height:0}
+#fiber{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.panel{position:absolute;inset:auto clamp(16px,2.8vw,34px) clamp(54px,7vh,70px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:end;z-index:2;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s;pointer-events:none}
+.panel.on{opacity:1;transform:none;pointer-events:auto}
+.panel h1{font-size:clamp(32px,4.6vw,58px)}
+.panel h1 .r{display:block;padding-left:1.6em}
+.panel .side{grid-column:3;display:flex;flex-direction:column;gap:14px}
+.panel .side .lc{display:flex;justify-content:space-between}
+.panel .side p{margin:0;font-size:13.5px;color:var(--mute);max-width:32ch}
+.panel.mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);inset:clamp(90px,14vh,130px) clamp(16px,2.8vw,34px) auto}
+.panel.mid .side{grid-column:2;justify-self:end}
+.scrollhint{font-family:"Space Mono",monospace;font-size:11px;color:var(--mute);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@media(max-width:760px){.panel,.panel.mid{grid-template-columns:minmax(0,1fr);inset:auto 16px 56px}.panel .side,.panel.mid .side{grid-column:1;justify-self:start}.panel h1 .r{padding-left:.8em}}
+
+/* inner views */
+.inner{margin-top:14px;position:relative;z-index:2;flex:1}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin:8px 0 18px}
+.head h2{font-size:clamp(28px,3.8vw,48px)}
+.head .lc{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.modes{display:inline-flex;border:1.2px solid var(--ink);border-radius:999px;padding:3px;margin:0 0 14px}
+.modes button{border:0;background:none;border-radius:999px;padding:8px 18px;min-height:40px;font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.startgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,18vw,220px);gap:clamp(16px,3vw,40px);align-items:start}
+.miniwrap{position:sticky;top:20px;text-align:center}
+.miniwrap canvas{width:100%;aspect-ratio:1}
+.miniwrap .count{display:block;margin-top:6px}
+@media(max-width:760px){.startgrid{grid-template-columns:minmax(0,1fr)}.miniwrap{display:none}}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q h3{font-size:19px;margin-bottom:10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q h3 .count{font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.28);border:1px solid rgba(0,0,0,.22);border-radius:999px;padding:9px 16px;min-height:44px;font-size:14.5px;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{background:rgba(255,255,255,.5);border-color:var(--ink)}
+.chip .dot{width:9px;height:9px;border-radius:50%;border:1.2px solid currentColor;flex:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.chip[aria-pressed=true] .dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.chip[data-lvl="2"]{background:rgba(255,255,255,.6);color:var(--ink);border-color:var(--ink)}
+.chip[data-lvl="2"] .dot{background:var(--gold2);border-color:var(--gold)}
+.chip small{font-family:"Space Mono",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#start .gobar{background:none;position:static}.qstep{min-height:300px;display:flex;flex-direction:column;gap:6px;padding:8px 0 4px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qdots{display:flex;gap:5px}.qdots i{width:18px;height:3px;border-radius:2px;background:var(--line);transition:background .3s,width .3s}.qdots i.ok{background:#c9962e}.qdots i.cur{background:var(--ink);width:30px}
+.qt{font-family:"Exo 2",sans-serif;font-weight:500;font-size:clamp(28px,4vw,44px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;margin:14px 0 6px}.qt em{text-transform:none;font-weight:400}
+.qbody{margin-top:8px}.qbody .chip{font-size:15px;padding:10px 16px}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:22px}
+@media (prefers-reduced-motion:no-preference){.qstep.in-r{animation:qin-r .38s cubic-bezier(.2,.7,.2,1) both}.qstep.in-l{animation:qin-l .38s cubic-bezier(.2,.7,.2,1) both}
+.qstep.out-l{transition:opacity .22s,transform .22s;opacity:0;transform:translateX(-40px)}.qstep.out-r{transition:opacity .22s,transform .22s;opacity:0;transform:translateX(40px)}
+@keyframes qin-r{from{opacity:0;transform:translateX(48px)}}@keyframes qin-l{from{opacity:0;transform:translateX(-48px)}}}
+.unibox{position:relative;max-width:620px}.unibox input{width:100%}
+.unilist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.uniopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.16);border-radius:14px;padding:10px 14px;cursor:pointer;font:inherit;color:inherit}
+.uniopt:hover,.uniopt:focus-visible{background:rgba(255,255,255,.6);border-color:var(--ink)}
+.uniopt small{font-family:"Space Mono",monospace;font-size:11px;color:var(--mute)}
+.unipick{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:8px 0}
+.deal{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.34);border:1px solid rgba(0,0,0,.14);border-left:3px solid #d99a1e}
+.deal.part{border-left-color:rgba(0,0,0,.3)}.deal span{font-size:13.5px;color:var(--mute)}.deal a{font-family:"Space Mono",monospace;font-size:11px;color:var(--ink)}
+.legend{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+select.big{width:100%;max-width:460px;padding:11px 14px;border:1px solid rgba(0,0,0,.3);border-radius:14px;background:rgba(255,255,255,.45);font-size:16px;min-height:48px}
+.gobar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0 4px;background:linear-gradient(transparent,var(--card2) 40%);z-index:3}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:56vh;overflow:auto;padding:6px 2px}
+.msg{max-width:80%;padding:11px 15px;border-radius:18px;white-space:pre-wrap;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--white);border-bottom-right-radius:5px}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,.45);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg .who{display:block;font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.1em;opacity:.6;margin-bottom:2px}
+.chatin{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.chatin textarea{flex:1;resize:vertical;min-height:54px;padding:12px 14px;border:1px solid rgba(0,0,0,.3);border-radius:16px;background:rgba(255,255,255,.5);font-size:16px}
+.summary{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.summary span{font-family:"Space Mono",monospace;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.3)}
+/* results */
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(14px,2.4vw,30px);align-items:center;margin:4px 0 10px}
+.match h1{font-size:clamp(30px,4.4vw,56px)}
+.match .art{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.match .art canvas{width:100%;height:100%}
+.match .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:"Exo 2",sans-serif;font-size:clamp(22px,2.6vw,32px);font-weight:600;pointer-events:none;top:4%}
+.match .side{display:flex;flex-direction:column;gap:12px}
+.price{font-family:"Exo 2",sans-serif;font-size:26px;font-weight:500}
+ul.pl{list-style:none;padding:0;margin:4px 0}ul.pl li{margin:4px 0;font-size:14px;padding-left:16px;position:relative}
+ul.pl li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%}
+ul.ok li::before{background:var(--gold);box-shadow:0 0 8px var(--gold)}ul.bad li::before{border:1.2px solid var(--ink)}
+@media(max-width:860px){.match{grid-template-columns:minmax(0,1fr)}.match .art{max-width:300px;order:-1}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(255,255,255,.28);transition:transform .25s,background .25s}
+.card:hover{transform:translateY(-3px);background:rgba(255,255,255,.42)}
+.card h3{font-size:20px;margin:2px 0 4px}
+.meter{height:3px;background:rgba(0,0,0,.14);border-radius:2px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#b86d0c,var(--gold),var(--gold2));width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.sec{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+.sec h2{font-size:clamp(22px,2.8vw,32px);margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}th{font-weight:600}
+.scroll{overflow-x:auto}
+.win{font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.yes{font-weight:600}.yes::before{content:"● ";color:var(--gold);text-shadow:0 0 6px var(--gold)}.no{color:var(--mute)}
+.endrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:26px 0 6px;border-top:1px solid var(--line);margin-top:26px}
+details summary{cursor:pointer;font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 0}
+.cmpsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:12px}
+.cmpsel select{padding:11px 14px;border:1px solid rgba(0,0,0,.3);border-radius:14px;background:rgba(255,255,255,.45);font-size:16px;min-height:48px;width:100%}
+/* modal */
+dialog{border:0;border-radius:26px;padding:9px;background:linear-gradient(180deg,#b9b9bb,#a6a6a8);width:min(1000px,96vw);max-height:92vh;box-shadow:0 40px 80px -20px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(40,40,42,.6);backdrop-filter:blur(3px)}
+dialog .screen{min-height:0;max-height:calc(92vh - 18px);overflow:auto}
+dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.err{font-size:13px;color:var(--bad);margin-top:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:no-preference){.view.on .inner>*{animation:rise .5s ease both}.view.on .inner>*:nth-child(2){animation-delay:.06s}.view.on .inner>*:nth-child(3){animation-delay:.12s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section id="home" class="view">
+  <div class="stick"><div class="stage">
+    <div class="glow" id="homeGlow"></div>
+    <div class="device"><div class="screen">
+      <canvas id="fiber" aria-hidden="true"></canvas>
+      <div class="top"><div><button class="brand" data-go="home">(PICKMY_AI)</button><span class="ver">[ v2.0 ]</span></div>
+        <nav aria-label="Main"><button data-go="home" aria-current="page">home</button><button data-go="start">get started</button><button data-go="compare">compare</button><button data-go="compare" data-agents="1">agents</button></nav></div>
+
+      <div class="panel" data-p="0">
+        <h1>Where AI<br>matches <em>with</em><span class="r">// your</span><span class="r">needs</span></h1>
+        <div></div>
+        <div class="side"><div class="lc"><span class="letter">( A )</span><span class="count">[ 001 / 004 ]</span></div>
+          <p>PickMyAI weighs 37 plans from 9 AI providers against how you work, what you study and what you can spend.</p>
+          <div><button class="pill" data-go="start">Get started</button></div></div>
+      </div>
+      <div class="panel mid" data-p="1">
+        <h1>Every plan,<br><em>untangled</em></h1>
+        <div class="side"><div class="lc"><span class="letter">( B )</span><span class="count">[ 002 / 004 ]</span></div>
+          <p>ChatGPT, Claude, Gemini, Copilot, Perplexity, Grok with Grok Build (formerly Cursor), GitHub Copilot, Mistral and Midjourney, each scored on 11 kinds of work.</p></div>
+      </div>
+      <div class="panel mid" data-p="2">
+        <h1>Prices checked<br><em>at the</em> source</h1>
+        <div class="side"><div class="lc"><span class="letter">( C )</span><span class="count">[ 003 / 004 ]</span></div>
+          <p>Student deals by country and school level, yearly billing, ads, and which agents each plan includes. Prices checked Dec 18, 2026.</p></div>
+      </div>
+      <div class="panel" data-p="3">
+        <h1>Start <em>seeing</em><br>clearly</h1>
+        <div></div>
+        <div class="side"><div class="lc"><span class="letter">( D )</span><span class="count">[ 004 / 004 ]</span></div>
+          <p>Tap a few options or just tell us in a chat. Your best match comes with the reasons, the trade-offs and cheaper combinations.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill solid" data-go="start">Get started</button><button class="pill" data-go="compare">Compare plans</button></div></div>
+      </div>
+      <div class="foot" style="margin-top:auto"><span>&lt;</span><span class="scrollhint" id="hint">scroll to explore ↓</span><span>37 plans · 9 providers</span></div>
+    </div></div>
+  </div></div>
+</section>
+
+<div id="app">
+<section id="start" class="view"><div class="stage"><div class="glow"></div><div class="device"><div class="screen">
+  __TOP__
+  <div class="inner">
+    <div class="head"><h2>Let's find <em>your</em> AI</h2><div class="lc"><span class="letter">( 1 )</span><span class="count">[ get started ]</span></div></div>
+    <div class="modes" role="group" aria-label="How to answer"><button id="mOpt" aria-pressed="true">Select options</button><button id="mChat" aria-pressed="false">Chat</button></div>
+    <div class="startgrid">
+      <div>
+        <div id="optPane"></div>
+        <div id="chatPane" hidden>
+          <div class="chat" id="chatLog" aria-live="polite"></div>
+          <div class="chatin"><textarea id="chatIn" placeholder="e.g. I'm a CS undergrad in the US, I code every day in VS Code and read research papers. About $20 a month."></textarea><button class="pill solid" id="chatSend">Send</button></div>
+          <div class="summary" id="chatSummary"></div>
+        </div>
+        <div class="gobar"><button class="txt" data-over>Start over</button><div id="goErr" class="err" aria-live="polite"></div><button class="pill solid" id="showBtn">Show my best match →</button></div>
+      </div>
+      <div class="miniwrap"><canvas id="irisMini" aria-hidden="true"></canvas><span class="count" id="miniCount">[ 0% ready ]</span></div>
+    </div>
+  </div>
+</div></div></div></section>
+
+<section id="results" class="view"><div class="stage"><div class="glow"></div><div class="device"><div class="screen">
+  __TOP__
+  <div class="inner" id="resOut"></div>
+</div></div></div></section>
+
+<section id="compare" class="view"><div class="stage"><div class="glow"></div><div class="device"><div class="screen">
+  __TOP__
+  <div class="inner">
+    <div class="head"><h2>Compare <em>side by</em> side</h2><div class="lc"><span class="letter">( 3 )</span><span class="count">[ compare ]</span></div></div>
+    <p class="mut">Pick up to three plans. Matches use your answers if you've given them.</p>
+    <div class="cmpsel"><select id="cA" aria-label="Plan 1"></select><select id="cB" aria-label="Plan 2"></select><select id="cC" aria-label="Plan 3"></select></div>
+    <div id="cmpPage"></div>
+    <div class="sec" id="agentsSec"><h2>Agent <em>tracker</em></h2>
+      <p class="mut">Which AI agents come with which plans, and how the provider's best coding model ranks. Agent access is read from each plan's published features; no independent agent benchmark exists yet.</p>
+      <div id="agentPage"></div></div>
+    <div class="endrow"><button class="pill solid" data-go="start">Find my best match</button><button class="pill" data-over>Start over</button></div>
+  </div>
+</div></div></div></section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="screen">
+  <div class="top"><div><span class="brand">(COMPARE)</span><span class="ver">[ your matches ]</span></div><button class="pill" id="dlgClose">Close ×</button></div>
+  <div class="inner"><h2 id="dlgTitle" style="font-size:clamp(24px,3vw,36px);margin:10px 0 14px">Your matches <em>and their</em> agents</h2><div id="dlgBody"></div>
+  <div class="endrow"><button class="pill solid" id="dlgPage">Open compare page</button><button class="pill" id="dlgClose2">Back to my match</button></div></div>
+</div></dialog>
+
+<script>
+__FIBER__
+__IRIS__
+</script>
+<script>
+{
+const D = __DATA__;
+__ENGINE__
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+__CAMPUS__
+const money = v => v === 0 ? "Free" : "$" + (Number.isInteger(v) ? v : v.toFixed(2)) + "/mo";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const ROLES = [["student","Student"],["developer","Developer"],["data_analyst","Data analyst"],["researcher","Researcher"],["creator","Creator / designer"],["office","Office / business"],["writer","Writer"],["personal","Personal use"]];
+const LEVELS = [["high_school","High school"],["undergrad","Undergraduate"],["grad","Master's"],["phd","PhD"],["bootcamp","Bootcamp"]];
+const MAJORS = {"Computer science":{coding:3,agents:2,academic:2,reasoning:2},"Engineering":{reasoning:3,coding:2,academic:2,documents:2},"Business":{writing:3,office:3,data_analysis:2},"Biology / health":{academic:3,web_research:3,documents:2},"Math / physics":{reasoning:3,academic:3,coding:2},"Arts / design":{images:3,video:2,writing:2},"Humanities / law":{writing:3,web_research:3,documents:3,academic:2},"Data science":{data_analysis:3,coding:3,reasoning:2}};
+const UNIS = [["","US"],["Arizona State University","US"],["Stanford University","US"],["MIT","US"],["UC Berkeley","US"],["University of Michigan","US"],["Georgia Tech","US"],["University of Texas at Austin","US"],["Carnegie Mellon University","US"],["NYU","US"],["Other US college","US"],["University of Toronto","CA"],["University of Oxford","GB"],["Imperial College London","GB"],["IIT (India)","IN"],["TU Munich","DE"],["University of Melbourne","AU"],["Other non-US college","XX"]];
+const COUNTRIES = [["US","United States"],["GB","United Kingdom"],["CA","Canada"],["IN","India"],["DE","Germany"],["AU","Australia"],["XX","Other"]];
+const FREQ = [["light","A few times a week"],["regular","Daily, short"],["heavy","Hours a day"],["extreme","Non-stop / agents"]];
+const BUDGETS = [[0,"Free only"],[10,"Up to $10"],[20,"Up to $20"],[30,"Up to $30"],[50,"Up to $50"],[100,"Up to $100"],[200,"Up to $200"],[1000,"No limit"]];
+const TOOLS = [["google","Google apps"],["microsoft","Microsoft 365"],["github","GitHub"],["vscode","VS Code"],["jetbrains","JetBrains"],["cursor","Cursor"],["terminal","Terminal"],["slack","Slack"],["x","X / Twitter"],["browser","Browser"]];
+const TOOLNAME = Object.fromEntries(TOOLS);
+const AGENTS = [["Claude Code","anthropic",20,"Coding agent in terminal and IDE"],["Claude Cowork","anthropic",20,"Desktop task agent"],["Codex","openai",20,"Coding agent"],["ChatGPT agent mode","openai",20,"Does web tasks for you"],["Antigravity","google",19.99,"Agentic coding environment"],["Gemini Spark","google",99.99,"Task agent (US)"],["Grok Build (formerly Cursor)","xai",8,"AI code editor and agent"],["GitHub Copilot agent mode","github",10,"Agent mode in VS Code / JetBrains"],["Comet assistant","perplexity",20,"Browser agent"],["Vibe coding agent","mistral",14.99,"CLI / IDE coding agent"]];
+const agentsFor = p => AGENTS.filter(([, pr, min]) => p.provider === pr && p.price >= min).map(a => a[0]);
+
+const blank = () => ({role:"", education:"", major:"", uni:"", uniCC:"", country:"US", needs:{}, frequency:"", budget:null, tools:[], annual:false, single:false, adsOk:false});
+let S = {mode:"opt", ans:blank(), chat:[], picks:[], done:false, step:0, seen:[]};
+try { const s = JSON.parse(localStorage.getItem("pickmyai_v3")); if (s && s.ans) S = {...S, ...s}; } catch {}
+if (!Array.isArray(S.seen)) S.seen = []; if (typeof S.step !== "number") S.step = 0;
+const save = () => { try { localStorage.setItem("pickmyai_v3", JSON.stringify(S)); } catch {} };
+window.claude?.hot?.snapshot?.(() => S);
+
+function toEngine(a) {
+  const prof = a.role || "personal";
+  const e = {budget: a.budget ?? 25, profession: prof, experience: "intermediate", education: prof === "student" ? (a.education || "undergrad") : "",
+    country: a.country || "US", frequency: a.frequency || "regular", needs: Object.fromEntries(Object.keys(NEEDS).map(k => [k, a.needs[k] || 0])),
+    campus: a.role === "student" ? campusFree(a) : [], integrations: a.tools.slice(), billing: a.annual ? "annual" : "monthly", maxSubs: a.single ? 1 : 2, avoidAds: !a.adsOk};
+  e.isStudent = prof === "student"; e.isCollege = ["undergrad","grad","phd"].includes(e.education);
+  return e;
+}
+
+/* ---------- fiber story ---------- */
+const field = window.FiberField ? FiberField($("#fiber"), {count: innerWidth < 700 ? 260 : 420, pointerTarget: $("#home .screen")}) : null;
+const panels = [...document.querySelectorAll(".panel")];
+function onScroll() {
+  if (!$("#home").classList.contains("on")) return;
+  const el = $("#home"), max = el.offsetHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / max)) : 0;
+  field?.setProgress(p);
+  const idx = p < .22 ? 0 : p < .48 ? 1 : p < .74 ? 2 : 3;
+  panels.forEach((x, i) => x.classList.toggle("on", i === idx));
+  $("#hint").style.opacity = p > .9 ? 0 : 1;
+}
+addEventListener("scroll", onScroll, {passive: true});
+
+/* ---------- irises ---------- */
+const mini = window.Iris ? Iris($("#irisMini"), {count: 170, progress: .05, seed: 3}) : null;
+let big = null;
+
+/* ---------- views ---------- */
+function go(v) { if (location.hash.slice(1) === v) show(); else location.hash = v; }
+function show() {
+  let v = location.hash.slice(1) || "home";
+  if (!["home","start","results","compare"].includes(v)) v = "home";
+  if (v === "results" && !S.done) v = "start";
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
+  document.querySelectorAll(".top nav button").forEach(b => b.toggleAttribute("aria-current", b.dataset.go === v && !b.dataset.agents));
+  if (v === "home") { scrollTo({top: 0, behavior: "instant"}); onScroll(); }
+  else scrollTo({top: 0, behavior: "instant"});
+  if (v === "start") renderStart();
+  if (v === "results") renderResults();
+  if (v === "compare") renderComparePage();
+}
+addEventListener("hashchange", show);
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); if (g.dataset.agents) setTimeout(() => $("#agentsSec").scrollIntoView({behavior: reduce ? "auto" : "smooth"}), 60); }
+  if (e.target.closest("[data-over]")) startOver();
+});
+function startOver() { S = {mode: S.mode, ans: blank(), chat: [], picks: [], done: false, step: 0, seen: []}; save(); go("start"); renderStart(); }
+
+/* ---------- options ---------- */
+const chipRow = (group, items, isOn) => `<div class="chips" role="group">${items.map(([v, l]) => `<button class="chip" data-g="${group}" data-v="${esc(v)}" aria-pressed="${isOn(v)}"><span class="dot"></span>${esc(l)}</button>`).join("")}</div>`;
+function uniPanel(a) {
+  const deals = campusFor(a.uni, a.uniCC);
+  return `<div class="unipick"><span class="chip" aria-pressed="true"><span class="dot"></span>${esc(a.uni)}</span><button class="txt" data-uniclear>change</button></div>
+    ${deals.length ? `<p class="legend" style="margin-top:14px"><b>Your school gives you AI access.</b> We'll count it as free when we pick your plan.</p><div class="deals">${dealCards(deals)}</div>`
+      : `<p class="legend" style="margin-top:14px">We don't know of a campus-wide AI deal at ${esc(a.uni)} yet. Check your school account too:</p><div class="deals">${dealCards(SCHOOL_SUITE)}</div>`}`;
+}
+function steps() {
+  const a = S.ans, student = a.role === "student", college = ["undergrad","grad","phd"].includes(a.education), st = [];
+  st.push({id:"role", t:"What <em>describes</em> you?", auto:true, done:() => !!a.role, body:() => chipRow("role", ROLES, v => a.role === v)});
+  if (student) {
+    st.push({id:"education", t:"Your <em>education</em> level", auto:true, done:() => !!a.education, body:() => chipRow("education", LEVELS, v => a.education === v)});
+    if (college || !a.education) st.push({id:"uni", t:"Your <em>university</em>", sub:"search 10,000+ schools worldwide; we'll check what AI your school already gives you", opt:true, done:() => !!a.uni || S.seen.includes("uni"),
+      body:() => a.uni ? uniPanel(a) : `<div class="unibox"><input class="big" id="uniQ" type="search" autocomplete="off" placeholder="Start typing your university or its domain, e.g. asu.edu" aria-label="Search universities" aria-controls="uniList"><div id="uniList" class="unilist" role="listbox"></div></div>`});
+    st.push({id:"major", t:"Your <em>major</em>", sub:"fills in typical needs", auto:true, done:() => !!a.major, body:() => chipRow("major", Object.keys(MAJORS).map(m => [m, m]), v => a.major === v)});
+  }
+  if (!student || !college) st.push({id:"country", t:"Where <em>are</em> you?", auto:true, done:() => S.seen.includes("country"), body:() => chipRow("country", COUNTRIES, v => a.country === v)});
+  st.push({id:"needs", t:"What will you <em>use</em> it for?", sub:"tap once for important, twice for must-have", done:() => Object.values(a.needs).some(Boolean),
+    body:() => `<div class="chips">${Object.entries(NEEDS).map(([k, l]) => { const lv = a.needs[k] || 0; return `<button class="chip" data-need="${k}" data-lvl="${lv}" aria-pressed="${lv === 3}"><span class="dot"></span>${esc(l)}${lv ? ` <small>${lv === 3 ? "must" : "important"}</small>` : ""}</button>`; }).join("")}</div>`});
+  st.push({id:"frequency", t:"How <em>often</em>?", auto:true, done:() => !!a.frequency, body:() => chipRow("frequency", FREQ, v => a.frequency === v)});
+  st.push({id:"budget", t:"Monthly <em>budget</em>", auto:true, done:() => a.budget != null, body:() => chipRow("budget", BUDGETS, v => a.budget === +v)});
+  st.push({id:"tools", t:"Tools you <em>use</em>", sub:"optional, pick any", opt:true, done:() => a.tools.length > 0 || S.seen.includes("tools"), body:() => chipRow("tools", TOOLS, v => a.tools.includes(v))});
+  st.push({id:"pref", t:"Any <em>preferences</em>?", sub:"optional", opt:true, done:() => S.seen.includes("pref"), body:() => chipRow("pref", [["annual","Pay yearly if cheaper"],["single","Just one subscription"],["adsOk","Ads are fine"]], v => !!S.ans[v])});
+  return st;
+}
+function readiness() {
+  if (S.mode === "opt") { const st = steps(); return st.filter(s => s.done()).length / st.length; }
+  const a = S.ans; let n = 0;
+  if (a.role) n++; if (Object.values(a.needs).some(Boolean)) n++; if (a.frequency) n++; if (a.budget != null) n++;
+  return n / 4;
+}
+function updateMini() { const r = readiness(); mini?.set(.08 + .92 * r); $("#miniCount").textContent = `[ ${Math.round(r * 100)}% ready ]`; }
+let anim = false;
+function renderStart(dir = 0) {
+  $("#mOpt").setAttribute("aria-pressed", S.mode === "opt"); $("#mChat").setAttribute("aria-pressed", S.mode === "chat");
+  $("#optPane").hidden = S.mode !== "opt"; $("#chatPane").hidden = S.mode !== "chat";
+  $("#showBtn").hidden = S.mode === "opt";
+  const st = steps(); S.step = Math.max(0, Math.min(S.step || 0, st.length - 1));
+  const s = st[S.step], last = S.step === st.length - 1;
+  const dots = st.map((x, i) => `<i class="${i === S.step ? "cur" : x.done() ? "ok" : ""}"></i>`).join("");
+  const next = last ? `<button class="pill solid" data-nav="finish">Show my best match →</button>`
+    : s.auto && !s.done() ? "" : `<button class="pill ${s.done() || s.opt ? "solid" : ""}" data-nav="next">${s.opt && !s.done() ? "Skip" : "Next"} →</button>`;
+  $("#optPane").innerHTML = `<div class="qstep ${dir > 0 ? "in-r" : dir < 0 ? "in-l" : ""}">
+    <div class="qmeta"><span class="count">[ ${String(S.step + 1).padStart(3, "0")} / ${String(st.length).padStart(3, "0")} ]</span><span class="qdots" aria-hidden="true">${dots}</span></div>
+    <h3 class="qt">${s.t}</h3>${s.sub ? `<p class="legend">${s.sub}</p>` : ""}
+    <div class="qbody">${s.body()}</div>
+    <div class="qnav">${S.step > 0 ? `<button class="txt" data-nav="back">← Back</button>` : "<span></span>"}${next}</div></div>`;
+  renderChat(); updateMini();
+}
+function move(d) {
+  const st = steps(), cur = st[S.step];
+  if (d > 0 && cur && !S.seen.includes(cur.id)) S.seen.push(cur.id);
+  if (d > 0 && S.step === st.length - 1) { save(); $("#showBtn").click(); return; }
+  if (d > 0 && cur.id === "needs" && !cur.done()) { $("#goErr").textContent = "Pick at least one thing you'll use AI for."; return; }
+  $("#goErr").textContent = "";
+  const go2 = () => { S.step = Math.max(0, Math.min(st.length - 1, S.step + d)); save(); anim = false; renderStart(d); };
+  const box = $("#optPane .qstep");
+  if (reduce || !box) return go2();
+  anim = true; box.classList.add(d > 0 ? "out-l" : "out-r"); setTimeout(go2, 230);
+}
+$("#optPane").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || anim) return; const a = S.ans;
+  if (b.dataset.uni) { a.uni = b.dataset.uni; a.uniCC = b.dataset.cc; a.country = CC_MAP[b.dataset.cc] || "XX"; save(); return renderStart(); }
+  if (b.hasAttribute("data-uniclear")) { a.uni = ""; a.uniCC = ""; save(); renderStart(); setTimeout(() => $("#uniQ")?.focus(), 30); return; }
+  if (b.dataset.nav) return move(b.dataset.nav === "back" ? -1 : 1);
+  let auto = false;
+  if (b.dataset.need) { const k = b.dataset.need, lv = a.needs[k] || 0; a.needs[k] = lv === 0 ? 2 : lv === 2 ? 3 : 0; }
+  else {
+    const g = b.dataset.g, v = b.dataset.v; auto = ["role","education","major","country","frequency","budget"].includes(g);
+    if (g === "role") { a.role = v; if (v !== "student") { a.education = ""; a.major = ""; a.uni = ""; a.uniCC = ""; } }
+    else if (g === "education") a.education = v;
+    else if (g === "major") { a.major = v; a.needs = {...MAJORS[v]}; }
+    else if (g === "country") a.country = v;
+    else if (g === "frequency") a.frequency = v;
+    else if (g === "budget") a.budget = +v;
+    else if (g === "tools") a.tools = a.tools.includes(v) ? a.tools.filter(x => x !== v) : [...a.tools, v];
+    else if (g === "pref") a[v] = !a[v];
+  }
+  $("#goErr").textContent = ""; save();
+  if (auto) {
+    const cur = steps()[S.step]; if (cur && !S.seen.includes(cur.id)) S.seen.push(cur.id);
+    document.querySelectorAll(`#optPane [data-g="${b.dataset.g}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
+    updateMini(); anim = true; setTimeout(() => { anim = false; move(1); }, reduce ? 0 : 320);
+  } else renderStart();
+});
+$("#optPane").addEventListener("input", e => {
+  if (e.target.id !== "uniQ") return;
+  const r = searchUnis(e.target.value, S.ans.country);
+  $("#uniList").innerHTML = r.map(u => { const has = CAMPUS.some(x => x.re.test(u.n) && x.cc === u.c); return `<button class="uniopt" role="option" data-uni="${esc(u.n)}" data-cc="${u.c}"><span>${esc(u.n)}</span><small>${esc(u.d || "")} · ${u.c}${has ? ' · <b class="win">AI deal</b>' : ""}</small></button>`; }).join("")
+    || (e.target.value.trim().length >= 2 ? `<p class="legend">No match. Try fewer words or the school's web domain.</p>` : "");
+});
+$("#mOpt").onclick = () => { S.mode = "opt"; save(); renderStart(); };
+$("#mChat").onclick = () => { S.mode = "chat"; save(); renderStart(); $("#chatIn").focus(); };
+
+/* ---------- chat ---------- */
+let sample = null;
+(async () => { try { sample = await window.claude?.use?.("sample"); } catch { sample = null; } })();
+const OPENER = "Hi! Tell me about yourself: what you do, what you'd use AI for, how often, and roughly what you can spend each month.";
+function summaryChips() {
+  const a = S.ans, out = [];
+  if (a.role) out.push(ROLES.find(r => r[0] === a.role)?.[1]);
+  if (a.education) out.push(LEVELS.find(r => r[0] === a.education)?.[1]);
+  if (a.budget != null) out.push(BUDGETS.find(b => b[0] === a.budget)?.[1] || `Up to $${a.budget}`);
+  if (a.frequency) out.push(FREQ.find(f => f[0] === a.frequency)?.[1]);
+  Object.entries(a.needs).filter(([, v]) => v).forEach(([k, v]) => out.push(`${NEEDS[k]}${v === 3 ? " (must)" : ""}`));
+  a.tools.forEach(t => out.push(TOOLS.find(x => x[0] === t)?.[1] || t));
+  return out.filter(Boolean);
+}
+function renderChat() {
+  const msgs = [{role:"assistant", content:OPENER}, ...S.chat];
+  $("#chatLog").innerHTML = msgs.map(m => `<div class="msg ${m.role === "user" ? "me" : "ai"}"><span class="who">${m.role === "user" ? "YOU" : "(PICKMY_AI)"}</span>${esc(m.content)}</div>`).join("");
+  $("#chatLog").scrollTop = 1e6;
+  const chips = summaryChips();
+  $("#chatSummary").innerHTML = chips.length ? `<span style="border:0;background:none;padding-left:0">so far:</span>` + chips.map(c => `<span>${esc(c)}</span>`).join("") : "";
+}
+const SCHEMA_TXT = `Return JSON only: {"role": one of ${ROLES.map(r => r[0]).join("|")} or "", "education": one of ${LEVELS.map(r => r[0]).join("|")} or "", "country": 2-letter code or "", "needs": {${Object.keys(NEEDS).map(k => `"${k}":0-3`).join(",")}}, "frequency": light|regular|heavy|extreme or "", "budget": number of USD per month or null, "tools": array from [${TOOLS.map(t => t[0]).join(",")}], "annual": bool, "single": bool, "adsOk": bool, "reply": "one or two friendly sentences: confirm what you understood and ask ONE question about the most important missing thing (budget, usage, or main use); if nothing important is missing, say they can press Show my best match"}`;
+function mergeAns(x) {
+  const a = S.ans;
+  if (ROLES.some(r => r[0] === x.role)) a.role = x.role;
+  if (LEVELS.some(r => r[0] === x.education)) a.education = x.education;
+  if (/^[A-Z]{2}$/.test(x.country || "")) a.country = COUNTRIES.some(c => c[0] === x.country) ? x.country : "XX";
+  for (const k of Object.keys(NEEDS)) { const v = Math.round(+(x.needs?.[k] ?? 0)); if (v > 0) a.needs[k] = Math.min(3, Math.max(a.needs[k] || 0, v === 1 ? 2 : v)); }
+  if (FREQ.some(f => f[0] === x.frequency)) a.frequency = x.frequency;
+  if (typeof x.budget === "number" && x.budget >= 0) a.budget = Math.min(1000, Math.round(x.budget));
+  if (Array.isArray(x.tools)) x.tools.forEach(t => TOOLS.some(T => T[0] === t) && !a.tools.includes(t) && a.tools.push(t));
+  for (const k of ["annual","single","adsOk"]) if (x[k] === true) a[k] = true;
+}
+function keywordParse(text) {
+  const lo = text.toLowerCase(), p = parse(text);
+  mergeAns({role: p.profession === "personal" && !/personal/.test(lo) ? "" : p.profession, education: p.profession === "student" ? p.education : "", country: p.country, needs: p.needs,
+    frequency: /daily|every ?day|hours|all day|non-?stop|unlimited|occasional|sometimes|casual/.test(lo) ? p.frequency : "",
+    budget: /\$|dollar|usd|bucks|free|cheap|budget/.test(lo) ? p.budget : null, tools: p.integrations, annual: p.billing === "annual", single: p.maxSubs === 1, adsOk: !p.avoidAds});
+  const a = S.ans;
+  return a.budget == null ? "Thanks. What's your monthly budget? Free is fine." : !a.frequency ? "Got it. How often will you use it: a few times a week, daily, or hours a day?" : !Object.values(a.needs).some(Boolean) ? "What will you mostly use it for: coding, writing, research, images or video, studying?" : "Got it. Press Show my best match when you're ready, or tell me more.";
+}
+async function send() {
+  const text = $("#chatIn").value.trim(); if (!text) return;
+  $("#chatIn").value = ""; S.chat.push({role:"user", content:text}); renderChat(); save();
+  let reply = null;
+  if (sample) {
+    $("#chatLog").insertAdjacentHTML("beforeend", `<div class="msg ai" id="thinking"><span class="who">(PICKMY_AI)</span>Thinking…</div>`); $("#chatLog").scrollTop = 1e6;
+    try {
+      const convo = S.chat.map(m => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n");
+      const x = await sample.json(`You extract a person's needs for an AI subscription recommender from a conversation. Rate needs 0 (none) to 3 (must have); only rate what they said or clearly implied by their job or studies.\nKnown so far: ${JSON.stringify(S.ans)}\nConversation:\n${convo}\n\n${SCHEMA_TXT}`, {modelTier: "quick", cache: false});
+      if (x && typeof x === "object") { mergeAns(x); reply = String(x.reply || "").slice(0, 600); }
+    } catch (e) { if (e?.code === "not_granted") sample = null; }
+    $("#thinking")?.remove();
+  }
+  if (!reply) reply = keywordParse(text);
+  S.chat.push({role:"assistant", content:reply}); save(); renderChat(); updateMini();
+}
+$("#chatSend").onclick = send;
+$("#chatIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+
+/* ---------- results ---------- */
+$("#showBtn").onclick = () => {
+  const a = S.ans;
+  if (!a.role && !Object.values(a.needs).some(Boolean)) { $("#goErr").textContent = "Pick what describes you or what you'll use AI for first."; return; }
+  S.done = true; save(); go("results");
+};
+let R = null;
+const line = (arr, cls) => arr.length ? `<ul class="pl ${cls}">${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+function smallCard(s, kick) {
+  return `<div class="card"><span class="count">[ ${esc(kick)} ]</span><h3>${esc(s.p.name)}</h3><div>${money(s.price)} · <b>${s.match}% match</b></div><div class="meter"><i data-w="${s.match}"></i></div>${line(s.pros.slice(0, 2), "ok")}${line(s.cons.slice(0, 2), "bad")}${s.vs ? `<div class="mut">${esc(s.vs)}</div>` : ""}</div>`;
+}
+function renderResults() {
+  const a = toEngine(S.ans); R = recommend(a);
+  const top = `<div class="head"><h2>Your best <em>match</em></h2><div class="lc"><span class="letter">( 2 )</span><span class="count">[ results ]</span></div></div>`;
+  if (!R.top) { $("#resOut").innerHTML = top + `<p>Nothing fits that budget with these settings. Try a higher budget or allow ads.</p><div class="endrow"><button class="pill solid" data-go="start">Edit answers</button><button class="pill" data-over>Start over</button></div>`; return; }
+  const t = R.top, needTxt = CAP_IDS.filter(c => R.w[c] >= 2).sort((x, y) => R.w[y] - R.w[x]).map(c => LABEL[c].toLowerCase());
+  R.picks.slice(1).forEach(s => { const dm = t.match - s.match, dp = s.price - t.price; s.vs = `${Math.abs(dm)} point${Math.abs(dm) === 1 ? "" : "s"} ${dm >= 0 ? "lower" : "higher"} than ${t.p.name}, ${dp === 0 ? "same price" : "$" + Math.abs(dp).toFixed(2) + (dp > 0 ? " more" : " less")}`; });
+  const ag = agentsFor(t.p), bm = bestModels(t.p.provider);
+  const words = t.p.name.split(" "), last = words.pop();
+  let h = `<div class="match">
+    <div><span class="count" style="display:block;white-space:normal;max-width:30ch;line-height:1.5">[ best fit${needTxt.length ? " for " + esc(needTxt.slice(0, 3).join(", ")) : ""} ]</span>
+      <h1 style="margin-top:10px">${esc(words.join(" "))}${words.length ? "<br>" : ""}<em>${esc(last)}</em></h1>
+      <div class="price" style="margin-top:12px">${t.price === 0 ? "Free for you" : money(t.price)}</div>
+      ${t.how === "university" ? `<div class="mut">through ${esc(S.ans.uni)} · list ${money(t.p.price)}</div>` : t.how !== "monthly" ? `<div class="mut">${t.how} price · list ${money(t.p.price)}</div>` : `<div class="mut">${esc(t.p.providerName)}</div>`}</div>
+    <div class="art"><canvas id="irisBig" aria-hidden="true"></canvas><div class="pct">${t.match}%</div></div>
+    <div class="side"><div style="display:flex;justify-content:space-between"><span class="letter">( ✓ )</span><span class="count">[ ${t.match}% match ]</span></div>
+      <div><b>Why</b>${line(t.pros, "ok") || '<p class="mut">Covers your needs evenly.</p>'}</div>
+      <div><b>Trade-offs</b>${line(t.cons, "bad") || '<p class="mut" style="margin:4px 0">Nothing important missing.</p>'}</div>
+      ${t.notes.length ? `<p class="mut" style="margin:0">${t.notes.map(esc).join(" ")}</p>` : ""}
+      ${ag.length ? `<p style="margin:0"><b>Agents:</b> ${ag.map(esc).join(", ")}</p>` : ""}
+      <a class="mut" href="${esc(D.providers[t.p.provider].url)}">Official pricing ↗</a></div>
+  </div>`;
+  if (t.p.extras || Object.keys(bm).length) h += `<p class="mut">${t.p.extras ? "Includes: " + esc(t.p.extras) + ". " : ""}${Object.keys(bm).length ? `Provider's top model on public leaderboards: ${Object.entries(bm).map(([d, m]) => `${esc(m.name)} (#${m.rank} for ${d})`).join(", ")}; that's model performance, not this plan's score.` : ""}</p>`;
+  if (R.best) h += `<div class="sec"><span class="count">[ better together · ${money(R.best.price)} ]</span><h2 style="margin-top:8px">${R.best.g.map(x => esc(x.p.name)).join(" <em>+</em> ")}</h2><div class="meter" style="max-width:520px"><i data-w="${R.best.match}"></i></div><b>${R.best.match}% match</b><p class="mut">${R.best.covers.map(([c, n]) => `${esc(LABEL[c])}: ${esc(n)}`).join(" · ")}</p></div>`;
+  if (S.ans.role === "student") {
+    const cd = campusFor(S.ans.uni, S.ans.uniCC);
+    h += `<div class="sec"><h2>Student <em>deals</em> for you</h2>
+      ${S.ans.uni ? `<p class="mut">${cd.length ? `Through <b>${esc(S.ans.uni)}</b>:` : `No campus-wide AI deal we know of at ${esc(S.ans.uni)}. Your school account may still include:`}</p><div class="deals">${dealCards(cd.length ? cd : SCHOOL_SUITE)}</div>` : `<p class="mut">Add your university to see what your school already gives you.</p>`}
+      <p class="mut" style="margin-top:16px">Open to verified college students${a.country && a.country !== "XX" ? " in your country" : ""}:</p><div class="deals">${dealCards(studentOffers(a))}</div>
+      <p class="mut">Checked ${CHECKED}. Offers change often, so confirm on the source before you sign up.</p></div>`;
+  }
+  const alts = R.picks.slice(1).map(s => smallCard(s, "alternative"));
+  if (R.value) alts.push(smallCard(R.value, "cheapest near-equal"));
+  if (R.stretch) alts.push(smallCard(R.stretch, "worth stretching for"));
+  if (alts.length) h += `<div class="sec"><h2>Other <em>good</em> options</h2><div class="cols">${alts.join("")}</div></div>`;
+  if (R.combos.length) h += `<div class="sec"><h2>Save <em>with</em> two plans</h2><div class="scroll"><table class="stack"><thead><tr><th>Plans</th><th>Total</th><th>Match</th></tr></thead><tbody>${R.combos.map(c => `<tr><td>${c.g.map(x => esc(x.p.name)).join(" + ")}</td><td>${money(c.price)}</td><td>${c.match}%</td></tr>`).join("")}</tbody></table></div></div>`;
+  h += `<details class="sec"><summary>See all ${R.scored.length} plans ranked</summary><div class="scroll"><table class="stack"><thead><tr><th>Plan</th><th>Your price</th><th>Match</th></tr></thead><tbody>${R.scored.map(s => `<tr><td>${esc(s.p.name)}</td><td>${money(s.price)}${s.price > a.budget ? ' <span class="mut">over budget</span>' : ""}</td><td>${s.match}%</td></tr>`).join("")}</tbody></table></div></details>`;
+  h += `<div class="endrow"><button class="pill solid" id="cmpPop">Compare &amp; track agents</button><button class="pill" data-go="compare">Compare page</button><button class="pill" data-go="start">Edit answers</button><button class="pill" data-over>Start over</button></div>`;
+  $("#resOut").innerHTML = top + h;
+  if (window.Iris) { big = Iris($("#irisBig"), {count: 300, progress: .05, seed: 11}); requestAnimationFrame(() => big.set(Math.max(.1, t.match / 100))); }
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#resOut .meter i").forEach(i => i.style.width = i.dataset.w + "%")));
+  $("#cmpPop").onclick = () => {
+    const ids = [...new Set([t.p.id, ...(R.best ? R.best.g.map(x => x.p.id) : []), ...R.picks.slice(1).map(s => s.p.id)])].slice(0, 4);
+    $("#dlgBody").innerHTML = compareTable(ids) + agentTable(ids);
+    $("#dlg").showModal();
+    requestAnimationFrame(() => document.querySelectorAll("#dlg .meter i").forEach(i => i.style.width = i.dataset.w + "%"));
+  };
+  S.picks = [t.p.id, ...R.picks.slice(1).map(s => s.p.id)].slice(0, 3); save();
+}
+const closeDlg = () => $("#dlg").close();
+$("#dlgClose").onclick = closeDlg; $("#dlgClose2").onclick = closeDlg;
+$("#dlgPage").onclick = () => { closeDlg(); renderComparePage.init = false; go("compare"); };
+$("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) closeDlg(); });
+
+/* ---------- compare ---------- */
+function compareTable(ids) {
+  const a = toEngine(S.ans), w = weights(a), rows = ids.map(id => score(PLANS.find(p => p.id === id), a, w));
+  const best = c => Math.max(...rows.map(r => r.p.caps[c] || 0)), top = Math.max(...rows.map(r => r.match));
+  const tr = (l, f) => `<tr><th>${l}</th>${rows.map(r => `<td>${f(r)}</td>`).join("")}</tr>`;
+  return `<div class="scroll"><table><tr><th></th>${rows.map(r => `<th><span style="font-family:'Exo 2';font-size:17px">${esc(r.p.name)}</span><div class="mut">${esc(r.p.providerName)}</div></th>`).join("")}</tr>
+  ${S.done ? tr("Your match", r => `<span class="${r.match === top ? "win" : ""}">${r.match}%</span><div class="meter"><i data-w="${r.match}" style="width:${r.match}%"></i></div>`) : ""}
+  ${tr("Your price", r => money(r.price) + (r.how !== "monthly" ? ` <span class="mut">${r.how}</span>` : ""))}
+  ${tr("List price", r => money(r.p.price) + (r.p.annual ? `<div class="mut">${money(r.p.annual)} yearly</div>` : ""))}
+  ${tr("Agents", r => agentsFor(r.p).map(x => `<span class="yes">${esc(x)}</span>`).join("<br>") || '<span class="no">None</span>')}
+  ${tr("Usage allowance", r => r.p.head + "/10")}
+  ${CAPS.map(c => tr(esc(c.short), r => { const v = r.p.caps[c.id] || 0; return v && v === best(c.id) ? `<span class="win">${v}</span>` : v; })).join("")}
+  ${S.done ? tr("Good for you", r => r.pros.map(esc).join("<br>") || "-") : ""}
+  ${S.done ? tr("Watch out", r => r.cons.map(esc).join("<br>") || "Nothing major") : ""}
+  ${tr("Includes", r => esc(r.p.extras) || "-")}
+  ${tr("Student deal", r => esc(r.p.studentNote) || "None")}
+  </table></div><p class="mut">Ratings are 0 to 10, judged from each plan's published features; underlined gold marks the best of these plans.</p>`;
+}
+function agentTable(ids) {
+  const plans = ids.map(id => PLANS.find(p => p.id === id));
+  const rows = AGENTS.filter(([, pr]) => plans.some(p => p.provider === pr));
+  return `<div class="sec"><h2>Agent <em>tracker</em></h2><div class="scroll"><table><tr><th>Agent</th>${plans.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr>${rows.map(([n, pr, min, d]) => `<tr><td>${esc(n)}<div class="mut">${esc(d)}</div></td>${plans.map(p => p.provider === pr ? (p.price >= min ? '<span class="yes">Included</span>' : `<span class="no">From ${money(min)}</span>`) : '<span class="no">–</span>').join("")}</tr>`).join("") || `<tr><td colspan="${plans.length + 1}" class="mut">None of these plans include a named agent.</td></tr>`}</table></div></div>`;
+}
+const opts = PLANS.map(p => `<option value="${p.id}">${esc(p.name)} (${money(p.price)})</option>`).join("");
+$("#cA").innerHTML = opts; $("#cB").innerHTML = opts; $("#cC").innerHTML = `<option value="">Add a third plan</option>` + opts;
+function renderComparePage() {
+  if (!renderComparePage.init) { const d = S.picks.length ? S.picks : ["claude-pro", "chatgpt-plus", "google-ai-pro"]; $("#cA").value = d[0]; $("#cB").value = d[1] || "chatgpt-plus"; $("#cC").value = d[2] || ""; renderComparePage.init = true; }
+  const ids = [...new Set([$("#cA").value, $("#cB").value, $("#cC").value].filter(Boolean))];
+  $("#cmpPage").innerHTML = compareTable(ids);
+  $("#agentPage").innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th>Provider</th><th>Cheapest plan with it</th><th>Provider's top coding model</th></tr></thead><tbody>${AGENTS.map(([n, pr, min, d]) => { const ch = PLANS.filter(p => p.provider === pr && p.price >= min).sort((x, y) => x.price - y.price)[0]; const b = bestModels(pr).coding; return `<tr><td><b>${esc(n)}</b><div class="mut">${esc(d)}</div></td><td>${esc(D.providers[pr].name.split(" (")[0])}</td><td>${ch ? esc(ch.name) + " · " + money(ch.price) : "-"}</td><td>${b ? `${esc(b.name)}<div class="mut">#${b.rank} Arena WebDev, ${esc(b.on)}</div>` : '<span class="mut">Not on the tracked leaderboards</span>'}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+["#cA","#cB","#cC"].forEach(s => $(s).addEventListener("change", renderComparePage));
+
+__PARSE__
+
+window.claude?.hot?.ready ? window.claude.hot.ready(d => { if (d && d.ans) S = {...S, ...d}; show(); }) : show();
+}
+</script>
+</body>
+</html>

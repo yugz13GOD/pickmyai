@@ -1,0 +1,35 @@
+{
+  "_note": "Real leaderboard values collected 2026-12-18 from Arena (arena.ai). Arena scores are crowd-preference Elo for MODELS, not for consumer subscriptions or agents.",
+  "leaderboards": [
+    {"benchmark": "arena-text", "dimension": "reasoning", "unit": "elo", "measured_on": "2026-12-17",
+     "source_url": "https://arena.ai/leaderboard/chat/text",
+     "rows": [
+      ["GPT-6.3 Astra (Max)", 1550, "OpenAI"], ["Gemini 4 Carbon (High)", 1527, "Google"], ["Gemini 4 Argon (High)", 1523, "Google"],
+      ["Gemini 4 Neon (xHigh)", 1514, "Google"], ["Muse Wonder (Max)", 1513, "Meta"], ["Claude Fable 5.2 (Max)", 1507, "Anthropic"],
+      ["Claude Fable 5 (High)", 1504, "Anthropic"], ["Claude Opus 5.5 (High)", 1504, "Anthropic"], ["Claude Opus 4.6 (High)", 1503, "Anthropic"],
+      ["Claude Opus 4.7 (High)", 1501, "Anthropic"], ["Claude Fable 5.1 (Max)", 1501, "Anthropic"], ["Muse Spark 1.3 (Max)", 1497, "Meta"],
+      ["Gemini 3.8 Flash (High)", 1496, "Google"], ["Gemini 4 Helium (xHigh)", 1496, "Google"]
+     ]},
+    {"benchmark": "arena-webdev", "dimension": "coding", "unit": "elo", "measured_on": "2026-12-18",
+     "source_url": "https://arena.ai/leaderboard/code/webdev",
+     "rows": [
+      ["GPT-6.3 Astra (Max)", 1942, "OpenAI"], ["Claude Opus 5.5 (Max)", 1819, "Anthropic"], ["Claude Fable 5.2 (xHigh)", 1818, "Anthropic"],
+      ["GPT-6.2 Astra (Max)", 1777, "OpenAI"], ["Claude Sonnet 5.5 (xHigh)", 1771, "Anthropic"], ["GPT-6 Astra (Max)", 1766, "OpenAI"],
+      ["Gemini 4 Neon (xHigh)", 1759, "Google"], ["Gemini 4 Carbon (High)", 1757, "Google"], ["Gemini 4 Helium (xHigh)", 1755, "Google"],
+      ["GPT-6.2 Sol (Max)", 1755, "OpenAI"], ["GPT-6.1 Sol (Max)", 1751, "OpenAI"], ["Claude Fable 5.1 (Max)", 1743, "Anthropic"],
+      ["MAI-Code-2.1", 1740, "Microsoft"], ["Qwen4-Max (xHigh)", 1738, "Alibaba"], ["MiniMax-M4", 1732, "MiniMax"]
+     ]}
+  ],
+  "agents": [
+    {"name": "Claude Code", "provider": "anthropic", "description": "Terminal/IDE coding agent included in Claude Pro and above."},
+    {"name": "Claude Cowork", "provider": "anthropic", "description": "Desktop task agent included in Claude paid plans."},
+    {"name": "Codex", "provider": "openai", "description": "OpenAI coding agent included in ChatGPT Plus and Pro."},
+    {"name": "ChatGPT agent mode", "provider": "openai", "description": "Agentic actions in ChatGPT paid plans."},
+    {"name": "Gemini Spark", "provider": "google", "description": "Google agent in AI Ultra (US)."},
+    {"name": "Antigravity", "provider": "google", "description": "Google agentic coding environment (AI Pro and above)."},
+    {"name": "Grok Build (formerly Cursor)", "provider": "xai", "description": "Cursor's editor and agent, now sold inside The X Subscription."},
+    {"name": "GitHub Copilot agent mode", "provider": "github", "description": "Agent mode in VS Code/JetBrains, billed in AI credits."},
+    {"name": "Perplexity Comet assistant", "provider": "perplexity", "description": "Browser agent in Perplexity Pro/Max."},
+    {"name": "Mistral Vibe coding agent", "provider": "mistral", "description": "CLI/IDE coding agent in Vibe Pro."}
+  ]
+}

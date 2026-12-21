@@ -1,0 +1,17 @@
+[
+  {"url": "https://chatgpt.com/pricing", "title": "ChatGPT pricing", "kind": "official_pricing", "provider": "openai"},
+  {"url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "title": "About ChatGPT Pro tiers", "kind": "docs", "provider": "openai"},
+  {"url": "https://claude.com/pricing", "title": "Claude pricing", "kind": "official_pricing", "provider": "anthropic"},
+  {"url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan", "title": "What is the Claude Ultra plan?", "kind": "docs", "provider": "anthropic"},
+  {"url": "https://one.google.com/about/google-ai-plans/", "title": "Google AI plans", "kind": "official_pricing", "provider": "google"},
+  {"url": "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/individuals", "title": "Microsoft 365 plans for individuals", "kind": "official_pricing", "provider": "microsoft"},
+  {"url": "https://www.perplexity.ai/pro", "title": "Perplexity Pro", "kind": "official_pricing", "provider": "perplexity"},
+  {"url": "https://perplexity.ai/help-center/en/articles/11680686-perplexity-max", "title": "What is Perplexity Max?", "kind": "docs", "provider": "perplexity"},
+  {"url": "https://grok.com/pricing", "title": "The X Subscription (Grok, Grok Build/Cursor) pricing", "kind": "official_pricing", "provider": "xai"},
+  {"url": "https://mistral.ai/pricing", "title": "Mistral pricing", "kind": "official_pricing", "provider": "mistral"},
+  {"url": "https://docs.github.com/en/copilot/get-started/plans", "title": "GitHub Copilot plans", "kind": "official_pricing", "provider": "github"},
+  {"url": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans", "title": "Midjourney plans", "kind": "official_pricing", "provider": "midjourney"},
+  {"url": "https://costgoat.com/pricing/cursor", "title": "Cursor pricing now: Grok Build and legacy plans (CostGoat)", "kind": "third_party", "provider": "xai", "trust": 0.6},
+  {"url": "https://arena.ai/leaderboard/chat/text", "title": "Arena text leaderboard", "kind": "benchmark", "provider": null, "trust": 0.85},
+  {"url": "https://arena.ai/leaderboard/code/webdev", "title": "Arena WebDev leaderboard", "kind": "benchmark", "provider": null, "trust": 0.85}
+]

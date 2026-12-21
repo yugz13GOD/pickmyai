@@ -1,0 +1,49 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    strategy:
+      matrix: { python: ["3.11", "3.12", "3.13"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests
+      - run: pytest -q
+
+  postgres:
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: pm, POSTGRES_PASSWORD: pm, POSTGRES_DB: pm }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U pm" --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - name: Smoke test against Postgres
+        env: { DATABASE_URL: "postgresql+psycopg://pm:pm@localhost:5432/pm", LLM_ENABLED: "false" }
+        run: |
+          python -m app.cli seed
+          python -m app.cli chat "I'm a student who codes daily, budget 20 dollars"
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pickmyai:ci backend
+      - run: |
+          docker run -d -p 8000:8000 --name pm pickmyai:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/v1/health && exit 0; sleep 1; done; docker logs pm; exit 1
