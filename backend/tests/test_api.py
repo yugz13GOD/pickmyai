@@ -83,4 +83,6 @@ def test_full_alert_flow_via_api(client, session, monkeypatch):
 def test_ui_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "PickMyAI" in r.text
+    assert 'id="fiber"' in r.text  # the current site, not the classic UI
+    assert client.get("/classic").status_code == 200
     assert client.get("/static/app.js").status_code == 200

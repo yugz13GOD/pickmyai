@@ -21,9 +21,10 @@ See README.md for running it and docs/ARCHITECTURE.md for the backend, agents an
 
 ## Frontend (`frontend/`)
 
-- `index.html` is the built, self-contained page. The sources are `template3.html` (markup, CSS, app logic), `engine_core.js` (scoring), `campus.js` (college deals and search), `fiber.js` (home animation), `iris.js` (ready circle) and `unis.txt` (one `name|country|domain` per line).
-- **The build doesn't run as it stands.** `build3.py` also needs `index2.html` (for the plan data, `const D`) and `template.html` (for the keyword parser, `const KW`), and neither is in this repo. Both pieces are inside the built `index.html`. Until this is fixed, make any change in both the source file and `index.html`. The script writes `index3.html`, not `index.html`.
-- `backend/app/static/` is a separate, older UI. It's what `make run` serves, not `frontend/index.html`.
+- `index.html` is the built, self-contained page. Don't edit it by hand. The sources are `template3.html` (markup, CSS, app logic), `engine_core.js` (scoring), `plans.json` (plan data), `parse.js` (keyword parser for the chat), `campus.js` (college deals and search), `fiber.js` (home animation), `iris.js` (ready circle) and `unis.txt` (one `name|country|domain` per line).
+- `make site` runs `build3.py`, which writes `frontend/index.html` and the copy the app serves, `backend/app/static/index.html`. `make run` does this first. Commit both copies.
+- `/` is the new site. `/classic` is the earlier UI (`backend/app/static/classic.html` and `app.js`), kept for the research monitor, review queue and alerts.
+- The new site is self-contained: it doesn't call the backend, so catalog changes made by the research agents don't reach `plans.json`. Its chat uses Claude only when opened as a claude.ai artifact. Elsewhere it uses the keyword parser.
 
 ## Rules for the recommendations
 

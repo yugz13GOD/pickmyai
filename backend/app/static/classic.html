@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PickMyAI</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; color: #111; background: #fafafa; }
+  header { padding: 12px 20px; border-bottom: 1px solid #ddd; background: #fff; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header b { font-size: 18px; margin-right: 12px; }
+  nav button { border: 0; background: none; padding: 6px 10px; cursor: pointer; font: inherit; border-radius: 6px; }
+  nav button.on { background: #111; color: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  section { display: none; } section.on { display: block; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 14px 16px; margin: 10px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  label { display: block; font-weight: 600; margin-top: 10px; }
+  select, input, textarea { font: inherit; padding: 6px; border: 1px solid #bbb; border-radius: 6px; width: 100%; box-sizing: border-box; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1 1 160px; }
+  button.primary { background: #111; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; font: inherit; }
+  button.small { padding: 3px 8px; font-size: 13px; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 14px; }
+  th, td { border-bottom: 1px solid #eee; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .muted { color: #666; font-size: 13px; } .ok { color: #137333; } .bad { color: #b3261e; } .warn { color: #a05a00; }
+  .pill { display: inline-block; padding: 1px 8px; border: 1px solid #ccc; border-radius: 99px; font-size: 12px; margin: 2px; }
+  .need { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 4px 0; }
+  .need select { width: 150px; }
+  pre { white-space: pre-wrap; background: #f3f3f3; padding: 8px; border-radius: 6px; font-size: 13px; }
+  .big { font-size: 20px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <b>PickMyAI</b>
+  <nav id="nav"></nav>
+  <span id="status" class="muted"></span>
+</header>
+<main>
+  <section id="find">
+    <h2>Find my AI subscription</h2>
+    <div class="card">
+      <label>Describe what you need (optional, fills the form below)</label>
+      <div class="row"><textarea id="freetext" rows="2" placeholder="e.g. I'm a CS student, I code daily in VS Code, need research help, about $20/month"></textarea></div>
+      <button class="small" id="parseBtn">Fill form from description</button> <span id="parseMode" class="muted"></span>
+    </div>
+    <form id="qform" class="card">
+      <div class="row">
+        <div><label>Monthly budget (USD)</label><input name="budget" type="number" min="0" step="1" value="20"></div>
+        <div><label>Profession</label><select name="profession"></select></div>
+        <div><label>Experience</label><select name="experience"><option>beginner</option><option selected>intermediate</option><option>expert</option></select></div>
+        <div><label>Education level</label><select name="education_level"><option value="">Not a student</option><option value="high_school">High school</option><option value="undergrad">Undergraduate</option><option value="grad">Master's</option><option value="phd">PhD</option><option value="bootcamp">Bootcamp</option></select></div>
+        <div><label>Country (2-letter)</label><input name="country" value="US" maxlength="2"></div>
+        <div><label>How often you'll use it</label><select name="frequency"><option value="light">Light (a few times a week)</option><option value="regular" selected>Regular (daily, short)</option><option value="heavy">Heavy (hours a day)</option><option value="extreme">Non-stop / agents running</option></select></div>
+      </div>
+      <label>How much you need each (0 = not needed, 3 = must have)</label>
+      <div class="grid" id="needs"></div>
+      <label>Tools you already use</label>
+      <div id="integrations" class="row"></div>
+      <div class="row">
+        <div><label>Billing</label><select name="billing"><option value="monthly">Monthly</option><option value="annual">Yearly if cheaper</option></select></div>
+        <div><label>Max subscriptions</label><select name="max_subscriptions"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <div><label>Ads</label><select name="avoid_ads"><option value="true">Avoid plans with ads</option><option value="false">Ads are fine</option></select></div>
+      </div>
+      <p><button class="primary" type="submit">Recommend</button></p>
+    </form>
+    <div id="results"></div>
+  </section>
+
+  <section id="ask">
+    <h2>Ask the advisor</h2>
+    <p class="muted">Answers are grounded in tracked pricing pages and the catalog, with sources. Uses your form answers if you've filled it in.</p>
+    <div id="chatlog"></div>
+    <div class="row"><input id="chatin" placeholder="e.g. Is Claude Pro better than ChatGPT Plus for me?"><button class="primary" id="chatBtn" style="flex:0 0 auto">Ask</button></div>
+  </section>
+
+  <section id="compare">
+    <h2>Compare plans</h2>
+    <div class="row"><select id="cmpA"></select><select id="cmpB"></select><select id="cmpC"><option value="">(optional)</option></select><button class="primary" id="cmpBtn" style="flex:0 0 auto">Compare</button></div>
+    <div id="cmpOut"></div>
+  </section>
+
+  <section id="plans">
+    <h2>All plans</h2>
+    <div class="row"><select id="fProv"><option value="">All providers</option></select><input id="fMax" type="number" placeholder="Max price"><select id="fCap"><option value="">Sort by price</option></select></div>
+    <div id="plansOut"></div>
+  </section>
+
+  <section id="models">
+    <h2>Models and agents</h2>
+    <p class="muted">Model benchmark scores measure the underlying AI model (e.g. Arena Elo). They are not scores for a subscription plan, and agents are listed separately.</p>
+    <div id="modelsOut"></div>
+  </section>
+
+  <section id="monitor">
+    <h2>Research agent and monitoring</h2>
+    <div class="card row">
+      <input id="adminTok" placeholder="Admin token (X-Admin-Token)">
+      <select id="runProv"><option value="">All sources</option></select>
+      <label style="flex:0 0 auto"><input type="checkbox" id="runDiscover" style="width:auto"> Discovery agent (needs LLM)</label>
+      <button class="primary" id="runBtn" style="flex:0 0 auto">Run research now</button>
+    </div>
+    <div id="dash"></div>
+    <h3>Claims awaiting review</h3><div id="pending"></div>
+    <h3>Recent changes</h3><div id="changes"></div>
+    <h3>Agent runs</h3><div id="runs"></div>
+    <h3>Sources</h3><div id="sources"></div>
+  </section>
+
+  <section id="alerts">
+    <h2>Alerts</h2>
+    <div class="card">
+      <p class="muted">Save your answers and get notified when a different plan or combination becomes your best match.</p>
+      <div class="row"><input id="email" placeholder="you@example.com"><button class="primary" id="signupBtn" style="flex:0 0 auto">Create account</button></div>
+      <div class="row"><input id="token" placeholder="Your token"><button class="small" id="useTok" style="flex:0 0 auto">Use token</button></div>
+      <p><button class="primary" id="saveProfile">Save current form answers for alerts</button></p>
+    </div>
+    <h3>Saved profiles</h3><div id="profiles"></div>
+    <h3>Notifications</h3><div id="notes"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

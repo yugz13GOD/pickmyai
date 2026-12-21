@@ -1,11 +1,14 @@
-.PHONY: install dev test lint run worker research docker
+.PHONY: install dev test lint site run worker research docker
 VENV ?= .venv
 PY = $(VENV)/bin/python
 
 install:
 	python3 -m venv $(VENV) && $(PY) -m pip install -r backend/requirements-dev.txt
 
-run:
+site:
+	python3 frontend/build3.py
+
+run: site
 	cd backend && ../$(PY) -m uvicorn app.main:app --reload --port 8000
 
 worker:

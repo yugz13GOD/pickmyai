@@ -53,3 +53,9 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/classic", include_in_schema=False)
+def classic():
+    """The earlier UI: research monitor, review queue and alerts."""
+    return FileResponse(STATIC / "classic.html")
