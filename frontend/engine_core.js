@@ -20,11 +20,16 @@ function weights(a) {
   if (!Object.values(w).some(Boolean)) w.chat = 2;
   return w;
 }
+// Dated offers count through their last day, on the user's own calendar.
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
+const offerOpen = (until, day) => !until || (day || today()) <= until;
+// Some student offers skip certain countries. The school's own country is more exact than the country list in the form.
+const offerExcluded = (p, a) => (p.studentExclude || []).includes(a.schoolCountry || a.country);
 function effPrice(p, a) {
   if (a.campus && a.campus.includes(p.id)) return [0, "university"];
   let price = p.price, how = "monthly";
   if (a.billing === "annual" && p.annual != null && p.annual < price) { price = p.annual; how = "annual"; }
-  if (p.student != null && a.isStudent && p.student < price) {
+  if (p.student != null && a.isStudent && p.student < price && offerOpen(p.studentUntil, a.today) && !offerExcluded(p, a)) {
     const sc = p.studentScope || "", us = a.country === "US";
     let ok = sc === "" || sc === "any" || (sc === "us" && us) || (sc === "non-us" && !us);
     if ((sc === "us" || sc === "non-us") && !a.isCollege) ok = false;

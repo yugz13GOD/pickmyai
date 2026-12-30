@@ -32,8 +32,8 @@ function campusFree(a) { return campusFor(a.uni, a.uniCC).filter(d => d.plan && 
 // Offers open to any verified college student, by country.
 function studentOffers(a) {
   const us = a.country === "US", ca = a.country === "CA", o = [];
-  const noGem = ["CA"].includes(a.country);
-  if (!noGem) o.push({tool: us ? "Google AI Pro, 12 months free" : "Google AI Plus, 12 months free", who: "College students 18+, verify with school email. Claim by Dec 31, 2026; renews at full price.", src: "https://blog.google/products-and-platforms/products/education/back-to-school-2026/"});
+  const google = PLANS.find(p => p.id === (us ? "google-ai-pro" : "google-ai-plus"));
+  if (offerOpen(google.studentUntil, a.today) && !offerExcluded(google, a)) o.push({tool: us ? "Google AI Pro, 12 months free" : "Google AI Plus, 12 months free", who: "College students 18+, verify with school email. Claim by Dec 31, 2026; renews at full price." + (a.country === "XX" && !a.schoolCountry ? " Not offered in Albania, Bolivia, Hong Kong, Macau or Tunisia." : ""), src: "https://blog.google/innovation-and-ai/products/gemini-app/student-offer-google-ai/"});
   if (us || ca) o.push({tool: "$100 in OpenAI Codex credits", who: "University students in the US or Canada, verified through SheerID. Credits last 12 months.", src: "https://www.mooksieai.com/blog/free-ai-subscriptions-for-students"});
   o.push({tool: "GitHub Copilot Student", who: "Verified students through the GitHub Student Developer Pack.", src: "https://education.github.com/pack"});
   o.push({tool: "Claude Pro via a Claude Builder Club", who: "Members of a club at participating campuses; usually 3 months plus API credits.", src: "https://www.mooksieai.com/blog/free-ai-subscriptions-for-students"});

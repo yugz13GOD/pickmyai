@@ -286,7 +286,7 @@ function toEngine(a) {
   const e = {budget: a.budget ?? 25, profession: prof, experience: "intermediate", education: prof === "student" ? (a.education || "undergrad") : "",
     country: a.country || "US", frequency: a.frequency || "regular", needs: Object.fromEntries(Object.keys(NEEDS).map(k => [k, a.needs[k] || 0])),
     campus: a.role === "student" ? campusFree(a) : [], integrations: a.tools.slice(), billing: a.annual ? "annual" : "monthly", maxSubs: a.single ? 1 : 2, avoidAds: !a.adsOk};
-  e.isStudent = prof === "student"; e.isCollege = ["undergrad","grad","phd"].includes(e.education);
+  e.isStudent = prof === "student"; e.schoolCountry = e.isStudent ? a.uniCC || "" : ""; e.isCollege = ["undergrad","grad","phd"].includes(e.education);
   return e;
 }
 
@@ -462,6 +462,7 @@ function keywordParse(text) {
     frequency: /daily|every ?day|hours|all day|non-?stop|unlimited|occasional|sometimes|casual/.test(lo) ? p.frequency : "",
     budget: /\$|dollar|usd|bucks|free|cheap|budget/.test(lo) ? p.budget : null, tools: p.integrations, annual: p.billing === "annual", single: p.maxSubs === 1, adsOk: !p.avoidAds});
   const a = S.ans;
+  p.notNeeds.forEach(k => delete a.needs[k]);
   return a.budget == null ? "Thanks. What's your monthly budget? Free is fine." : !a.frequency ? "Got it. How often will you use it: a few times a week, daily, or hours a day?" : !Object.values(a.needs).some(Boolean) ? "What will you mostly use it for: coding, writing, research, images or video, studying?" : "Got it. Press Show my best match when you're ready, or tell me more.";
 }
 async function send() {
