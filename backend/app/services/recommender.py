@@ -153,9 +153,9 @@ def recommend(plans: list[dict], a: Answers, best_models: dict | None = None) ->
     if top:
         for alt in picks[1:]:
             d_match, d_price = top["match"] - alt["match"], alt["price"] - top["price"]
-            alt["vs_top"] = (f"{abs(d_match)} point{'' if abs(d_match) == 1 else 's'} {'lower' if d_match >= 0 else 'higher'} match than {top['plan']['name']}"
-                             f", ${abs(d_price):.2f} {'more' if d_price > 0 else 'less' if d_price < 0 else 'same price'}"
-                             .replace(", $0.00 same price", ", same price"))
+            points = f"{abs(d_match)} point{'' if abs(d_match) == 1 else 's'}"
+            price = "same price" if d_price == 0 else f"${abs(d_price):.2f} {'more' if d_price > 0 else 'less'}"
+            alt["vs_top"] = f"{points} {'lower' if d_match >= 0 else 'higher'} match than {top['plan']['name']}, {price}"
     summary = _summary(top, picks, best_combo, value, a, weights)
     models = {}
     if best_models:

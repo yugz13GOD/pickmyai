@@ -21,7 +21,7 @@ class Settings:
     llm_effort: str = field(default_factory=lambda: os.getenv("LLM_EFFORT", "medium"))
     fetch_timeout: float = field(default_factory=lambda: float(os.getenv("FETCH_TIMEOUT", "20")))
     user_agent: str = field(default_factory=lambda: os.getenv(
-        "FETCH_USER_AGENT", "PickMyAI-ResearchBot/0.2 (+https://github.com/pickmyai)"))
+        "FETCH_USER_AGENT", "PickMyAI-ResearchBot/0.2"))
     scheduler_enabled: bool = field(default_factory=lambda: _bool("SCHEDULER_ENABLED", False))
     scheduler_tick_seconds: int = field(default_factory=lambda: int(os.getenv("SCHEDULER_TICK_SECONDS", "300")))
     auto_apply_confidence: float = field(default_factory=lambda: float(os.getenv("AUTO_APPLY_CONFIDENCE", "0.75")))

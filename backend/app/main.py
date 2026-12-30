@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -46,6 +47,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="PickMyAI API", version=__version__, lifespan=lifespan,
               description="Agentic research + personalised recommendations for AI subscriptions.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# The site is one ~600 KB page (most of it the university list); gzip sends about 175 KB.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 

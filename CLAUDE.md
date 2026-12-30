@@ -3,7 +3,7 @@
 Helps people, including college students, find the AI subscription that fits their needs and budget.
 See README.md for running it and docs/ARCHITECTURE.md for the backend, agents and scoring.
 
-## What the owner asked for
+## Product requirements
 
 1. **Home:** logo and "Get started" first.
 2. **Get started:** the user either selects options or types in a chat.
@@ -16,15 +16,19 @@ See README.md for running it and docs/ARCHITECTURE.md for the backend, agents an
 
 ## Look and feel
 
-- Follow the owner's reference video ("IRIS_AI", https://in.pinterest.com/pin/959477895685222422/): a light grey device panel on a darker grey background, amber glow underneath, monospace logo in brackets, large uppercase headings with some italics, and golden fibers with glowing tips. Keep it dynamic.
-- **Fibers:** the owner found them too thin and wanted them thicker, like the inside of a wire. Two later attempts looked worse, and they asked to go back to the version before both. Don't restyle the fibers unless asked. Commit first, so it can be undone.
+- A light grey device panel on a darker grey background, amber glow underneath, monospace logo in brackets, large uppercase headings with some italics, and golden fibers with glowing tips. Keep it dynamic.
+- **Fibers (`fiber.js`):** the current look is final. Don't restyle the fibers unless asked, and commit first so a change can be undone.
 
 ## Frontend (`frontend/`)
 
-- `index.html` is the built, self-contained page. Don't edit it by hand. The sources are `template3.html` (markup, CSS, app logic), `engine_core.js` (scoring), `plans.json` (plan data), `parse.js` (keyword parser for the chat), `campus.js` (college deals and search), `fiber.js` (home animation), `iris.js` (ready circle) and `unis.txt` (one `name|country|domain` per line).
-- `make site` runs `build3.py`, which writes `frontend/index.html` and the copy the app serves, `backend/app/static/index.html`. `make run` does this first. Commit both copies.
+- `index.html` is the built, self-contained page. Don't edit it by hand. The sources are `template.html` (markup, CSS, app logic), `engine_core.js` (scoring), `plans.json` (plan data), `parse.js` (keyword parser for the chat), `campus.js` (college deals and search), `fiber.js` (home animation), `iris.js` (ready circle) and `unis.txt` (one `name|country|domain` per line).
+- `make site` runs `build.py`, which writes `frontend/index.html` and the copy the app serves, `backend/app/static/index.html`. `make run` does this first. Commit both copies; `make lint` and CI fail if they are out of date.
 - `/` is the new site. `/classic` is the earlier UI (`backend/app/static/classic.html` and `app.js`), kept for the research monitor, review queue and alerts.
 - The new site is self-contained: it doesn't call the backend, so catalog changes made by the research agents don't reach `plans.json`. Its chat uses Claude only when opened as a claude.ai artifact. Elsewhere it uses the keyword parser.
+
+## Checks
+
+- `make lint` (ruff, and that the built page is current) and `make test` (pytest and `frontend/site.test.js`) must pass.
 
 ## Rules for the recommendations
 

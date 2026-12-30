@@ -1,4 +1,4 @@
-// Checks for the chat parser and dated offers. Run: node --test frontend/site.test.js
+// Checks for the chat parser and dated offers. Run: node --test frontend/site.test.js (or: make test)
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
 const read = f => fs.readFileSync(path.join(__dirname, f), "utf8");
 const {parse, recommend, studentOffers} = new Function("const D = " + read("plans.json") + ";" + read("engine_core.js") + read("parse.js")

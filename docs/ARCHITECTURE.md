@@ -27,7 +27,7 @@ PickMyAI recommends AI subscriptions (ChatGPT, Claude, Gemini, Copilot, Perplexi
                                             web search) when credentials are set
 ```
 
-* **API process** serves the REST API and UI. It never blocks on research unless an admin asks for `?wait=true`.
+* **API process** serves the REST API, the site at `/` and the earlier UI (research monitor, review queue, alerts) at `/classic`. It never blocks on research unless an admin asks for `?wait=true`.
 * **Worker process** (`python -m app.worker`) wakes every `SCHEDULER_TICK_SECONDS`, picks the sources whose check interval has elapsed, and runs the pipeline. On one machine you can set `SCHEDULER_ENABLED=true` instead.
 * **LLM is optional.** Without credentials every agent runs its deterministic path (heuristic extraction, keyword profile parsing, templated advisor answers), so the app, tests and CI run offline. With `ANTHROPIC_API_KEY` set, the agents switch to Claude (`claude-opus-5-5` by default).
 
@@ -40,7 +40,7 @@ PickMyAI recommends AI subscriptions (ChatGPT, Claude, Gemini, Copilot, Perplexi
 | Agents | Anthropic Python SDK: structured outputs, manual tool-use loop, server-side web search | model picks tools, our code owns verification and writes |
 | Retrieval | BM25 over chunked page snapshots and catalog documents | dependency-free, deterministic, testable; can be swapped for pgvector |
 | Scheduling | in-house interval scheduler (worker process) + optional GitHub Actions cron | per-source intervals stored in the DB |
-| Frontend | static HTML + vanilla JS calling the API | placeholder; the final UI will replace it |
+| Frontend | one self-contained page (vanilla JS, 2D canvas), built by `frontend/build.py` | runs the recommender in the browser, so it works offline and as a static file; the earlier API-driven UI is at `/classic` |
 | Tests / CI | pytest, ruff, GitHub Actions (3.11 to 3.13, Postgres smoke test, Docker build) | |
 | Deploy | Docker image, docker-compose (Postgres + API + worker) | runs on any container host (Fly.io, Render, ECS, Cloud Run) |
 
@@ -122,7 +122,8 @@ Interactive docs are served at `/docs`.
 * **Agent integration:** the full pipeline with a stub fetcher. A price change is applied with history and a change event, the saved profile's best match changes, a notification is created, and an identical re-fetch is skipped. A fake LLM tests new-plan detection, the hallucinated-quote guard and team-plan filtering.
 * **LLM layer:** a stub SDK client checks the structured-output request shape, refusal handling, tool-loop execution and tool errors returned to the model.
 * **API:** every endpoint group, auth (admin and bearer), validation errors, and the full alert flow over HTTP.
-* **CI:** ruff, pytest on Python 3.11 to 3.13, a Postgres smoke test, and a Docker build plus health check.
+* **Site:** `frontend/site.test.js` (Node test runner) covers the chat parser, negations, named countries and dated, country-limited student offers. CI also checks that the built page matches its sources.
+* **CI:** ruff, pytest on Python 3.11 to 3.13, the site checks, a Postgres smoke test, and a Docker build plus health check.
 
 ## 8. Roadmap
 
@@ -136,7 +137,7 @@ Catalog of 37 plans across 9 providers, a questionnaire and chat, recommendation
 * Alembic migrations, then Postgres in production with pgvector embeddings next to BM25 (hybrid retrieval).
 
 **Phase 3: product**
-* The new UI (separate design pass), plus auth with magic links instead of bearer tokens.
+* Have the site load the live catalog from the API, so research-agent changes reach it without a rebuild. Auth with magic links instead of bearer tokens.
 * Email and push notifications behind the existing `deliver()` hook.
 * Learn the weights from feedback ("this pick was right or wrong"), and evaluate the recommender on a labelled persona set.
 

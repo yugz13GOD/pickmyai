@@ -1,8 +1,33 @@
+# Python
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local data and secrets
 *.db
 *.db-*
 .env
-.pytest_cache/
-.ruff_cache/
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Archives and backups
+*.zip
+*.bak
+*_bak*
